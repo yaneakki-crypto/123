@@ -1,0 +1,12 @@
+services:
+  atvloadly:
+    image: ghcr.io/bitxeno/atvloadly:latest
+    container_name: atvloadly
+    restart: unless-stopped
+    privileged: true
+    ports:
+      - "5533:80"
+    volumes:
+      - ./atvloadly-data:/data
+      - /var/run/dbus:/var/run/dbus
+      - /var/run/avahi-daemon:/var/run/avahi-daemon

@@ -1,0 +1,45 @@
+name: Build tvOS IPA
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode Project
+        run: xcodegen generate
+
+      - name: Build tvOS App (unsigned)
+        run: |
+          xcodebuild \
+            -project ATVBrowser.xcodeproj \
+            -scheme ATVBrowser \
+            -sdk appletvos \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package IPA for atvloadly
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-appletvos/ATVBrowser.app Payload/
+          zip -r ATVBrowser.ipa Payload
+          rm -rf Payload
+
+      - name: Upload ATVBrowser.ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: ATVBrowser-ipa
+          path: ATVBrowser.ipa
